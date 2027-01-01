@@ -75,15 +75,14 @@ function exhibit(k: Kit, i: number) {
         text('PostgreSQL    +    MySQL', 24, h - 28, '23px monospace', white)
       } else if (i === 3) {
         for (let n = 0; n < 19; n++) for (const y of [8, h - 19]) box(12 + n * 25, y, 13, 11, '#b18a59')
-        text('04   /   PROJECT NEGATIVES', 20, 59, 'bold 20px monospace', white)
-        for (let n = 0; n < 2; n++) {
-          const x = 18 + 226 * n
-          c.filter = 'sepia(36%)'
-          c.drawImage((k.textures['site' + n] ?? k.textures.room).image, x, 86, 216, 135)
-          c.filter = 'none'
-          text(n ? 'PATO' : 'LIBRARY', x, 251, 'bold 18px monospace', white)
+        text('04   /   SHARIF UNIVERSITY', 24, 62, 'bold 22px monospace', white)
+        text('Mini Podcasts', 24, 127, 'bold 51px Georgia', white)
+        for (let j = 0; j < 72; j++) {
+          const amplitude = 3 + 37 * Math.abs(Math.sin(j * 0.37) * Math.cos(j * 0.21))
+          box(25 + j * 6, 189 - amplitude, 4, 2 * amplitude, j < 41 ? '#f09960' : white)
         }
-        text('Selected work', 20, h - 41, 'italic 38px Georgia', white)
+        text('MOBILE APP MARATHON  /  2024', 24, 266, 'bold 22px monospace', white)
+        text('Mobile UI  +  backend', 24, h - 40, 'italic 27px Georgia', white)
       } else if (i === 4) {
         box(0, 0, 480, 74, '#a27a48')
         text('05    /    FIELD REPORT', 24, 50, 'bold 21px monospace', white)
@@ -95,15 +94,15 @@ function exhibit(k: Kit, i: number) {
         text('ROLE      DEVELOPER', 40, 322, 'bold 23px monospace')
         stamp('ACTIVE', 234, h - 90)
       } else if (i === 5) {
-        text('06  /  PERSONAL NOTES', 29, 62, 'bold 21px monospace', red)
-        text('After hours', 30, 133, 'italic 51px Georgia')
+        text('06  /  PERSONAL PROJECTS', 29, 62, 'bold 21px monospace', red)
+        text('Tehran after dark', 30, 133, 'italic 51px Georgia')
         for (let j = 0; j < 12; j++) {
           const x = 32 + 34 * j
           box(x, 163, 32, 127, '#f9edc9')
           if (![0, 3, 7, 10].includes(j)) box(x - 10, 163, 17, 77, ink)
         }
-        text('Piano at dusk', 30, 352, 'italic 38px Georgia')
-        text('Fresh pasta for dinner', 30, 402, 'italic 36px Georgia')
+        text('Three.js  /  Web Audio', 30, 352, 'italic 38px Georgia')
+        text('UI Enhancer  /  Python', 30, 402, 'italic 36px Georgia')
         rule(423, red)
       } else {
         box(0, 0, 480, 14, '#ca8947')

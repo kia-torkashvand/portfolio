@@ -1,3 +1,5 @@
+import { laptopScreen, monitorHome } from './monitors'
+import type { Metrics } from '../content/status'
 import * as T from 'three'
 import { Kit, canvas, picture, iron, gold, black, walnut, type V } from './kit'
 import { blue, amber } from './props'
@@ -195,21 +197,12 @@ function display() {
     c.fillRect(0, 0, 960, 540)
     map.needsUpdate = true
   }
-  draw(
-    [
-      "import { Scene, PointLight } from 'three'",
-      '',
-      'export function apartment() {',
-      '  const scene = new Scene()',
-      "  const light = new PointLight('#ffb059', 3.5)",
-      '  light.position.set(2, 1.8, -4)',
-      '  scene.add(light)',
-      '',
-      '  return scene',
-      '}',
-    ].join('\n'),
-  )
-  return { map, draw }
+  const home = () => {
+    monitorHome(c)
+    map.needsUpdate = true
+  }
+  home()
+  return { map, draw, home }
 }
 
 export function workstation(k: Kit, desk: T.Group) {
@@ -256,7 +249,7 @@ export function workstation(k: Kit, desk: T.Group) {
   k.shade(desk, -0.146, 0.27, 0.84, 0.31, 0.827)
   k.soft(screen, [0, 0, -0.012], [1.127, 0.674, 0.061], slate)
   k.b(screen, [0, 0, 0.016], [1.108, 0.657, 0.022], black)
-  k.plane(screen, [0, 0.009, 0.028], 1.078, 0.609, picture(editor.map))
+  const primary = k.plane(screen, [0, 0.009, 0.028], 1.078, 0.609, picture(editor.map))
   k.label(screen, [0, -0.31, 0.029], 0.094, 0.018, 'LOFT  27')
   k.b(screen, [0.499, -0.31, 0.029], [0.012, 0.004, 0.002], blue)
   k.soft(screen, [0, 0.348, 0.007], [0.134, 0.049, 0.047], iron)
@@ -278,41 +271,18 @@ export function workstation(k: Kit, desk: T.Group) {
   k.b(lid, [0, 0.203, 0.011], [0.608, 0.388, 0.005], black)
   const desktop = canvas(640, 384, () => {}),
     dc = desktop.image.getContext('2d') as CanvasRenderingContext2D
-  const time = new Intl.DateTimeFormat('en-GB', {
-    timeZone: 'Asia/Tehran',
-    hour: '2-digit',
-    minute: '2-digit',
-  })
-  let minute = -1
-  function refresh() {
-    const next = Math.floor(Date.now() / 60000)
-    if (next === minute) return
-    minute = next
-    dc.drawImage(k.textures.city.image, 0, 0, 640, 384)
-    dc.fillStyle = '#000f22a6'
-    dc.fillRect(0, 0, 640, 384)
-    dc.fillStyle = '#fff0db'
-    dc.textAlign = 'center'
-    dc.font = '70px Georgia'
-    dc.fillText(time.format(new Date()), 320, 166)
-    dc.font = 'bold 16px monospace'
-    dc.fillText('T E H R A N    /    I R', 320, 203)
-    dc.fillStyle = '#131c29cb'
-    dc.fillRect(0, 0, 640, 23)
-    dc.fillRect(166, 328, 308, 43)
-    dc.fillStyle = '#d4e1f5'
-    dc.fillText('AT   Workspace', 92, 17)
-    dc.fillText('Wi-Fi    95%', 561, 17)
-    ;['#388bcd', '#256659', '#c85f4c', '#8463b3', '#d08143', '#1b2c42', '#28868c'].forEach((s, i) => {
-      dc.fillStyle = s
-      dc.fillRect(180 + i * 41, 335, 31, 30)
-      dc.fillStyle = '#fff'
-      dc.fillText(['<>', '~', '@', '✦', '≡', '>_', '⚙'][i], 195 + i * 41, 356)
-    })
+  let last = -Infinity
+  function refresh(stats?: Metrics) {
+    if (performance.now() - last < 2000) return
+    last = performance.now()
+    laptopScreen(dc, stats)
     desktop.needsUpdate = true
   }
   refresh()
-  k.plane(lid, [0, 0.202, 0.015], 0.58, 0.35, picture(desktop))
+  const secondary = k.plane(lid, [0, 0.202, 0.015], 0.58, 0.35, picture(desktop))
+  // Keep these two live surfaces in the scene for raycasting and camera alignment.
+  delete primary.userData.color
+  delete secondary.userData.color
   k.cyl(lid, [0, 0.386, 0.015], 0.005, 0.002, '#274655', face)
   const { entries, map } = keyLayout()
   for (const { x, z, w } of entries)
@@ -354,5 +324,5 @@ export function workstation(k: Kit, desk: T.Group) {
   for (const s of [-1, 1])
     k.b(mouse, [s * 0.006, 0.034, 0.048], [0.003, 0.003, 0.016], blue, [-0.39, s * 0.6, 0])
   k.batch(mouse)
-  return { mouse, edit: editor.draw, refresh }
+  return { mouse, edit: editor.draw, refresh, primary, secondary, home: editor.home }
 }

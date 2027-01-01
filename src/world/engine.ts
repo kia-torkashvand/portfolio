@@ -409,7 +409,7 @@ export async function loadWorld(
     model.tv.draw(now)
     if (now - lastKeys > 50 && (here === 'desk' || now - lastKeys > 180)) {
       model.desk.update(now, preferences.motion)
-      model.desk.refresh()
+      if (here === 'desk') model.desk.refresh(stats)
       lastKeys = now
     }
     model.desk.board.update(dt, preferences.motion)
@@ -507,6 +507,8 @@ export async function loadWorld(
       if (uv && r.tile(uv) >= 0) return { kind: 'signal', index: r.tile(uv) }
     }
     if (here === 'desk') {
+      if (trace.intersectObject(model.desk.primary).length) return { kind: 'projects' } as const
+      if (trace.intersectObject(model.desk.secondary).length) return { kind: 'dashboard' } as const
       const hit = trace.intersectObject(model.desk.keys)[0]
       if (hit) return model.desk.indices[hit.instanceId!]
     }
@@ -599,6 +601,17 @@ export async function loadWorld(
         ? { pos: [-3.45, 1.608, -3.132], look: [-3.45, 0, -3.245], zoom: 0.714 }
         : { pos: [-3.215, 1.489, -2.986], look: [-3.215, 0.745, -3.542], zoom: 1.097 }
       move(close ? target : focusShot('piano'), 580)
+    },
+    monitor(laptop: boolean, done: () => void) {
+      if (here !== 'desk') return
+      const screen = laptop ? model.desk.secondary : model.desk.primary
+      const center = screen.getWorldPosition(new T.Vector3())
+      const normal = screen.getWorldDirection(new T.Vector3())
+      const height = Math.max(screen.scale.y / 0.74, screen.scale.x / (camera.aspect * 0.92))
+      const eye = center
+        .clone()
+        .addScaledVector(normal, height / (2 * Math.tan((camera.fov * Math.PI) / 360)))
+      move({ pos: eye.toArray() as V, look: center.toArray() as V }, 490, done)
     },
     edit(on: boolean) {
       editing = on

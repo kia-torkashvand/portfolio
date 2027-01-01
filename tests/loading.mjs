@@ -38,6 +38,12 @@ try {
   })
   await page.goto(url + '?profile', { waitUntil: 'domcontentloaded' })
   await page.locator('.enter').waitFor()
+  assert.match(await page.locator('.enter').innerText(), /Enter Apartment/i)
+  assert.equal(await page.locator('.recruiter').getAttribute('href'), './profile.html')
+  assert.equal(
+    await page.locator('.actions a[download]').getAttribute('href'),
+    './Alikia-Torkashvand.pdf',
+  )
   await page.click('[data-do="resume"]')
   await page.locator('.cv').waitFor()
   const resumeTime = await page.evaluate(() => performance.now())
@@ -74,11 +80,23 @@ try {
     reader.on('request', (request) => downloads.push(request.url()))
     await reader.goto(url + file)
     assert.equal(await reader.locator('article').count(), 5)
-    assert.equal(await reader.locator('#moonlit nav').count(), 0)
+    assert.equal(await reader.locator('article details ol').count(), 5)
+    assert.equal(await reader.locator('article .art img').count(), 5)
+    assert.equal(await reader.locator('a[href*="case=engineering"]').count(), 1)
+    for (const item of await reader.locator('article details').all())
+      await item.evaluate((n) => (n.open = true))
+    assert.equal(await reader.locator('#moonlit nav a').count(), 1)
+    assert.equal(
+      await reader.locator('#moonlit nav a').getAttribute('href'),
+      './?visit=desk&lang=' + lang + '&case=moonlit',
+    )
     assert.equal(await reader.locator('a[href*="github.com/kia-torkashvand/Moonlit" i]').count(), 0)
     assert.equal(await reader.locator('#agent-uiEnhancer nav a').count(), 3)
     assert.equal(await reader.locator('html').getAttribute('lang'), lang)
-    assert.equal(await reader.locator('a[href="./?visit=piano&lang=' + lang + '"]').count(), 1)
+    assert.equal(
+      await reader.locator('#apartment nav a[href="./?visit=piano&lang=' + lang + '"]').count(),
+      1,
+    )
     assert(await reader.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     assert(!downloads.some((s) => s.endsWith('.js') || s.includes('apartment.webp')))
     await reader.screenshot({ path: 'artifacts/reader-' + lang + '.jpg' })
@@ -97,7 +115,7 @@ try {
     Object.defineProperty(window, 'WebGL2RenderingContext', { value: undefined }),
   )
   await fallback.goto(url)
-  await fallback.getByText('Explore portfolio').click()
+  await fallback.locator('.enter').filter({ hasText: 'Preview résumé' }).click()
   await fallback.locator('.cv').waitFor()
   assert.equal((await fallback.request.get(url + 'Alikia-Torkashvand.pdf')).status(), 200)
   assert.equal(

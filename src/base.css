@@ -610,3 +610,66 @@ html[dir='rtl'] #home:after {
     transition: none !important;
   }
 }
+
+.intro .actions {
+  gap: 14px;
+  flex-wrap: wrap;
+  max-width: 90vw;
+}
+.actions .recruiter {
+  font-weight: 650;
+  height: clamp(53px, 4.15vw, 76px);
+  padding: 0 1.35em;
+  background: #07121d91;
+  border-color: #d6c5ab80;
+  backdrop-filter: blur(12px);
+}
+.actions .text-btn {
+  padding-inline: 10px;
+}
+@media (max-width: 740px) {
+  .intro .actions {
+    gap: 8px;
+    max-width: 91vw;
+    font-size: clamp(12px, 3.28vw, 16px);
+  }
+  .intro .actions .primary,
+  .actions .recruiter {
+    height: 46px;
+    padding: 0 3vw;
+    gap: 7px;
+  }
+  .intro .actions .text-btn {
+    flex-basis: 100%;
+    justify-content: start;
+    padding-inline: 0;
+    height: 37px;
+  }
+  .intro .actions a svg,
+  .intro .actions button svg {
+    width: 16px;
+  }
+  .tools {
+    gap: 10px;
+  }
+}
+@media (max-width: 375px) {
+  .intro .recruiter svg {
+    display: none;
+  }
+  .tools {
+    gap: 7px;
+  }
+}
+@media (max-height: 490px) {
+  .intro .actions .text-btn {
+    flex-basis: auto;
+  }
+  .actions .recruiter {
+    height: 43px;
+  }
+  .intro .actions {
+    font-size: 12px;
+    gap: 8px;
+  }
+}

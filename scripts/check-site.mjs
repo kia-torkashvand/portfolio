@@ -9,6 +9,11 @@ for (const name of ['index.html', 'profile.html', 'profile-fa.html']) {
   if (name.startsWith('profile')) {
     assert.match(page, /<article id="apartment">/)
     assert.match(page, /visit=piano/)
+    assert.equal(Array.from(page.matchAll(/<article id=/g)).length, 5)
+    assert.match(page, /case=engineering/)
+    assert.match(page, /case=agent-uiEnhancer/)
+    assert.doesNotMatch(page, /github\.com\/kia-torkashvand\/moonlit/i)
+    assert.match(page, /download href="\.\/Alikia-Torkashvand\.pdf"/)
     assert(!page.includes('<!--PROFILE-->'))
     assert(!page.includes('<script'))
   }

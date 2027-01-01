@@ -1,6 +1,6 @@
 import './base.css'
 import './game.css'
-import { language, fa, t, title, places, label, type Place } from './content/profile'
+import { profilePage, pdf, language, fa, t, title, places, label, type Place } from './content/profile'
 import { action as b, arrow, icon, $, notify } from './ui/common'
 import { renderReport } from './ui/renderReport'
 import { socials, resume } from './ui/resume'
@@ -57,7 +57,7 @@ const musicButton = () =>
   )
 function top() {
   header.innerHTML = `<div class="brand">${b(inGame ? 'menu' : 'about', '<img src="./mark.svg" alt="AT">', '', inGame ? t('Menu', 'منو') : t('About Alikia', 'درباره علی‌کیا'))}${inGame ? b('map', icon('Compass', 18) + t('Room guide', 'راهنمای خانه'), 'plain guide') : ''}</div>
- <div class="tools">${musicButton()}<div class="locale">${b('en', 'EN', fa ? '' : 'sel', 'English')}${b('fa', 'فا', fa ? 'sel' : '', 'فارسی')}</div>${b(inGame ? 'menu' : 'settings', icon(inGame ? 'Menu' : 'Settings', 21), 'round', inGame ? t('Menu', 'منو') : t('Settings', 'تنظیمات'))}</div>`
+ <div class="tools">${!inGame ? b('resume', icon('FileText', 18), 'round', t('Preview résumé', 'پیش‌نمایش رزومه')) : ''}${musicButton()}<div class="locale">${b('en', 'EN', fa ? '' : 'sel', 'English')}${b('fa', 'فا', fa ? 'sel' : '', 'فارسی')}</div>${b(inGame ? 'menu' : 'settings', icon(inGame ? 'Menu' : 'Settings', 21), 'round', inGame ? t('Menu', 'منو') : t('Settings', 'تنظیمات'))}</div>`
 }
 function updateClock() {
   const el = $('time')
@@ -67,10 +67,10 @@ setInterval(updateClock, 1000)
 function entryText() {
   return (
     (failed
-      ? t('Explore portfolio', 'مرور نمونه‌کارها')
+      ? t('Preview résumé', 'پیش‌نمایش رزومه')
       : waiting && loading < 100
         ? t('Preparing', 'آماده‌سازی') + ' ' + loading + '%'
-        : t('Enter apartment', 'ورود به خانه')) + arrow()
+        : t('Enter Apartment', 'ورود به خانه')) + arrow()
   )
 }
 function render() {
@@ -79,7 +79,7 @@ function render() {
   home.innerHTML = `<canvas id="drizzle"></canvas><section class="intro">
  <div class="eyebrow">${title()}</div>
  <h1>${t('Alikia<br>Torkashvand', 'علی‌کیا<br>ترکاشوند')}</h1>
- <div class="actions">${b('enter', entryText(), 'primary enter')}${b('resume', icon('FileText', 19) + t('View résumé', 'مشاهده رزومه'), 'text-btn')}</div>
+ <div class="actions">${b('enter', entryText(), 'primary enter')}<a class="plain recruiter" href="${profilePage()}">${t('View Portfolio', 'مشاهده نمونه‌کارها')}${icon('ExternalLink', 16)}</a><a class="text-btn" download href="${pdf}">${icon('Download', 18)}${t('Download Résumé', 'دانلود رزومه')}</a></div>
  </section><footer>${socials()}<div class="time">${icon('CloudRain', 19)}<span>${t('Tehran, Iran', 'تهران، ایران')}</span><time></time></div></footer>`
   updateClock()
   if (inGame) hud()
@@ -212,7 +212,11 @@ function tour(dir = 1) {
       act?.advance(dir)
       return
     }
-    if ($('#source,#cmd,#letter,.cinema') || document.activeElement?.matches('textarea,input')) return
+    if (
+      $('#source,#cmd,#letter,.cinema,.workbench') ||
+      document.activeElement?.matches('textarea,input')
+    )
+      return
   }
   nav = (nav + dir + places.length - 1) % (places.length - 1)
   visit(places[nav])
@@ -445,7 +449,8 @@ document.addEventListener('keydown', (e) => {
   if (e.key === 'Escape') {
     e.preventDefault()
     if (e.repeat) return
-    if (game.here) leave()
+    if ($('#activity .workbench')) act?.handle('desktop', '')
+    else if (game.here) leave()
     else if (!document.pointerLockElement) openDialog('menu')
     return
   }
@@ -492,7 +497,7 @@ window.addEventListener(
     wheelAt = now
     wheelDistance += d
     const browsing = ['board', 'archive', 'library', 'kitchen', 'awards'].includes(game.here || '')
-    const target = (e.target as HTMLElement).closest('textarea,input,.os,.cinema,.panel')
+    const target = (e.target as HTMLElement).closest('textarea,input,.os,.cinema,.panel,.workbench')
     if (
       target &&
       (!browsing ||
@@ -517,7 +522,7 @@ play.onpointerdown = (e) => {
     play.setPointerCapture(e.pointerId)
     return
   }
-  if (el.closest('button, a, input, .panel:not(.recipe), .os, .cinema')) return
+  if (el.closest('button, a, input, .panel:not(.recipe), .os, .cinema, .workbench')) return
   if (game.here === 'piano') {
     if (act?.pianoSurface(e)) {
       play.setPointerCapture(e.pointerId)
@@ -618,7 +623,12 @@ async function prepare() {
       image.src = './media/site' + n + '.webp'
       return image
     })
-    const previews = Promise.allSettled(grabs.map((image) => image.decode()))
+    const cases = ['ui', 'room', 'pod', 'discover'].map((id) => {
+      const image = new Image()
+      image.src = './media/case-' + id + '.webp'
+      return image
+    })
+    const previews = Promise.allSettled([...grabs, ...cases].map((image) => image.decode()))
     const typefaces = Promise.allSettled([
       document.fonts.load('500 32px Vazir', 'تهران'),
       document.fonts.load('500 32px Cormorant', 'Tehran'),
@@ -634,6 +644,7 @@ async function prepare() {
     if (import.meta.env.DEV || new URLSearchParams(location.search).has('profile'))
       Object.assign(window, { portfolioStats: world.stats })
     canvas.addEventListener('webglcontextlost', () => {
+      act?.reset()
       game?.stop()
       failed = true
       inGame = false

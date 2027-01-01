@@ -13,6 +13,7 @@ import {
   tracks,
   type Place,
 } from '../content/profile'
+import { showcase } from './showcase'
 import { instrument } from './piano'
 import { gmail, composeUrl, configureDraft } from './gmail'
 import { sound } from '../audio/sound'
@@ -60,6 +61,9 @@ export function activities(
     selectedBook = ''
   const hasKey = () => world.here === 'library' && selectedBook === 'Docker'
   const view = () => $('#activity')
+  const workbench = showcase(world, view)
+  const entry = new URLSearchParams(location.search)
+  let entryCase = entry.get('visit') === 'desk' ? entry.get('case') : null
   const prev = () => icon(fa ? 'ChevronRight' : 'ChevronLeft'),
     next = () => icon(fa ? 'ChevronLeft' : 'ChevronRight')
   const recipes = () => [
@@ -220,27 +224,49 @@ export function activities(
         t('Location photograph', 'عکس محل'),
         t('Academic record', 'سوابق آموزشی'),
         t('System diagram', 'نمودار سیستم'),
-        t('Contact sheet', 'نگاتیو پروژه‌ها'),
+        t('Team project', 'پروژه گروهی'),
         t('Field report', 'گزارش کاری'),
-        t('Personal notes', 'یادداشت‌ها'),
+        t('Personal projects', 'پروژه‌های شخصی'),
         t('Identity confirmed', 'هویت تأیید شد'),
       ][index]
-      const links: (Place | null)[] = [null, 'awards', 'library', 'archive', null, 'piano', null]
+      const links: (Place | null)[] = [null, 'awards', 'library', 'desk', null, 'archive', null]
       const jump = links[index]
       const tag = [
         t('Tehran · 2023', 'تهران · ۲۰۲۳'),
-        t('Highest honors', 'رتبه ممتاز'),
+        t('2024–25 · Highest honors', '۲۰۲۴ تا ۲۰۲۵ · رتبه ممتاز'),
         t('UI → API → SQL', 'UI → API → SQL'),
-        t('Six projects', 'شش پروژه'),
+        t('Sharif University · 2024', 'دانشگاه شریف · ۲۰۲۴'),
         t('ISIRAN · ', 'ایزایران · ') + jobDates(),
-        t('After hours', 'اوقات فراغت'),
+        t('Three.js · Python', 'تری‌جی‌اس · پایتون'),
         t('Case closed', 'پرونده بسته شد'),
       ][index]
+      const milestones = [
+        t('Computer science', 'علوم کامپیوتر'),
+        t('Parnian Institute', 'آموزشگاه پارنیان'),
+        t('Programming journey', 'مسیر برنامه‌نویسی'),
+        t('Sharif marathon', 'ماراتون شریف'),
+        t('ISIRAN', 'ایزایران'),
+        t('Personal projects', 'پروژه‌های شخصی'),
+        t('Résumé', 'رزومه'),
+      ]
+      const thread =
+        '<div class="thread">' +
+        milestones
+          .map((s, i) => b('clue:' + i, '0' + (i + 1), i === index ? 'active' : '', s))
+          .join('') +
+        '</div>'
+      const dates = ['2023', '2024–25', 'UI → SQL', '2024', jobDates(), 'Web', 'PDF']
+      const timeline =
+        '<div class="career">' +
+        milestones
+          .map((label, i) => b('clue:' + i, '<span>' + label + '</span><bdi>' + dates[i] + '</bdi>'))
+          .join('') +
+        '</div>'
       panel(
         (index < 0 ? h : `<div class="caseTag"><b dir="ltr">AT — 0${index + 1}</b>${type}</div>`) +
           (index < 0
-            ? `<h2>${t('Follow the red thread', 'نخ قرمز را دنبال کن')}</h2><p>${t('Scroll or use the arrows to trace seven clues from my first classes to the work I do today.', 'با اسکرول یا کلیدهای جهت از اولین کلاس‌ها تا کار امروزم را در هفت سرنخ دنبال کن.')}</p>${b('next', t('Investigate', 'شروع بررسی') + arrow(), 'primary')}`
-            : `<h2>${info[0]}</h2><p>${info[1]}</p><div class="caseMeta"><small>${tag}</small>${jump ? b('go:' + jump, label(jump) + arrow(), 'hint') : ''}</div>${index === 6 ? b('resume', icon('FileText') + t('Open dossier', 'مشاهده رزومه'), 'primary') : ''}${step(7)}`),
+            ? `<h2>${t('Career timeline', 'مسیر شغلی')}</h2><p>${t('Follow the red thread. Scroll through the clues or choose a file.', 'نخ قرمز را با اسکرول دنبال کن یا یک پرونده را انتخاب کن.')}</p>${timeline}${b('next', t('Investigate', 'شروع بررسی') + arrow(), 'primary')}`
+            : `<h2>${info[0]}</h2><p>${info[1]}</p><div class="caseMeta"><small>${tag}</small>${jump ? b('go:' + jump, label(jump) + arrow(), 'hint') : ''}</div>${index === 6 ? b('resume', icon('FileText') + t('Open dossier', 'مشاهده رزومه'), 'primary') : ''}${thread}${step(7)}`),
         'evidence ' + (index >= 0 ? 'file file' + index : ''),
       )
     } else if (id === 'library') {
@@ -278,7 +304,12 @@ export function activities(
     } else if (id === 'desk') {
       panel(
         h +
-          `<h2>${t('My desktop', 'میز کار من')}</h2><div class="grid">${b('code', icon('Monitor') + t('Code editor', 'ویرایشگر'), 'plain')}${b('terminal', icon('Terminal') + t('Terminal', 'ترمینال'), 'plain')}${b('go:archive', t('Projects', 'پروژه‌ها'), 'plain')}${b('resume', t('Résumé', 'رزومه'), 'plain')}${b('lamp', world.model.desk.lamp.on ? t('Turn lamp off', 'خاموش کردن چراغ') : t('Turn lamp on', 'روشن کردن چراغ'), 'plain')}${link(git, 'GitHub ' + icon('ExternalLink', 15), 'plain')}</div>`,
+          `<h2>${t('Choose a screen', 'یک نمایشگر انتخاب کن')}</h2>
+        ${b('showcase', icon('Monitor') + t('Project case studies', 'بررسی پروژه‌ها'), 'primary')}
+        ${b('engineering', t('Engineering dashboard', 'داشبورد مهندسی') + arrow(), 'plain')}
+        <div class="grid">${b('code', icon('Keyboard') + t('Editor', 'ویرایشگر'), 'plain')}${b('terminal', icon('Terminal') + t('Terminal', 'ترمینال'), 'plain')}${b('go:archive', t('Archive', 'بایگانی'), 'plain')}${b('resume', t('Résumé', 'رزومه'), 'plain')}</div>
+        ${b('lamp', world.model.desk.lamp.on ? t('Turn lamp off', 'خاموش کردن چراغ') : t('Turn lamp on', 'روشن کردن چراغ'), 'hint')}`,
+        'desk-panel',
       )
     } else if (id === 'piano') {
       panel(h + piano.panel(), 'bottom instrument')
@@ -379,7 +410,14 @@ export function activities(
       )
     } else {
       const cards = {
-        bedroom: [t('The mezzanine', 'نیم‌طبقه'), evidence()[5][1], 'bath'],
+        bedroom: [
+          t('The mezzanine', 'نیم‌طبقه'),
+          t(
+            'I play piano and make fettuccine Alfredo with pasta I roll by hand.',
+            'پیانو می‌نوازم و برای فتوچینی آلفردو خمیر پاستا را با دست باز می‌کنم.',
+          ),
+          'bath',
+        ],
         bath: [
           t('The washroom', 'حمام'),
           t(
@@ -464,6 +502,11 @@ export function activities(
     if (id === 'archive') world.drawer(index)
     if (id === 'kitchen') world.model.food.seek(recipeTarget)
     show()
+    if (id === 'desk' && entryCase) {
+      const target = entryCase
+      entryCase = null
+      workbench.open(target === 'engineering', target, true)
+    }
   }
   function advance(delta: number) {
     if (!camReady || world.busy) return
@@ -596,6 +639,7 @@ export function activities(
     field.dispatchEvent(new Event('input'))
   }
   function keydown(e: KeyboardEvent) {
+    if (document.body.classList.contains('studying')) return
     if (world.here === 'secret' && !radio.state.won && !e.altKey && !e.metaKey && !e.ctrlKey) {
       const num = e.code.match(/^(?:Digit|Numpad)([1-9])$/)
       const d = ({ ArrowUp: -3, ArrowDown: 3, ArrowLeft: -1, ArrowRight: 1 } as Record<string, number>)[
@@ -651,8 +695,11 @@ export function activities(
   }
   function click(x: number, y: number) {
     const which = world.pick(x, y)
+    if (document.body.classList.contains('studying')) return
     if (typeof which === 'string') virtual(which)
     else if (typeof which === 'number') piano.tap(which)
+    else if (which?.kind === 'projects') workbench.open(false)
+    else if (which?.kind === 'dashboard') workbench.open(true)
     else if (which?.kind === 'signal' && which.index != null) rotateTile(which.index)
     else if (which?.kind === 'award' && which.index != null) selectAward(which.index)
     else if (which?.kind === 'type' && which.key) typeKey(which.key)
@@ -670,6 +717,19 @@ export function activities(
   function handle(action: string, arg: string) {
     const i = Number(arg)
     switch (action) {
+      case 'clue':
+        if (world.here === 'board' && Number.isInteger(i) && i >= 0 && i < 7) {
+          index = i
+          world.board(index)
+          show()
+        }
+        break
+      case 'showcase':
+        workbench.open(false)
+        break
+      case 'engineering':
+        workbench.open(true)
+        break
       case 'rotate':
         rotateTile(i)
         break
@@ -768,6 +828,8 @@ export function activities(
         renderCode()
         break
       case 'desktop':
+        workbench.reset()
+        world.model.desk.home()
         world.edit(false)
         show()
         break
@@ -805,6 +867,8 @@ export function activities(
   }
   function reset() {
     camReady = false
+    workbench.reset()
+    if (world.here === 'desk') world.model.desk.home()
     piano.reset()
     letterField = undefined
     selectedBook = ''

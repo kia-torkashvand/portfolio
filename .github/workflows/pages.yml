@@ -24,6 +24,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Refresh public GitHub data with the committed snapshot as fallback
+        run: node scripts/engineering.mjs
       - run: npm run build
       - run: node scripts/check-site.mjs
       - uses: actions/upload-pages-artifact@v4

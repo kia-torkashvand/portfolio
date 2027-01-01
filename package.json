@@ -8,7 +8,9 @@
     "build": "tsc --noEmit && vite build && node scripts/size.mjs",
     "preview": "vite preview",
     "resume": "node scripts/resume.mjs",
-    "test": "node tests/walkthrough.mjs && node tests/loading.mjs",
+    "snapshot": "node scripts/engineering.mjs --strict",
+    "test:showcase": "node tests/showcase.mjs",
+    "test": "node tests/walkthrough.mjs && node tests/loading.mjs && node tests/showcase.mjs",
     "test:load": "node tests/loading.mjs",
     "format": "prettier --write src scripts tests index.html profile.html profile-fa.html vite.config.js"
   },

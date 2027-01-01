@@ -1,6 +1,6 @@
 # Tehran after dark
 
-**[Explore the apartment](https://kia-torkashvand.github.io/portfolio/)** · [Project notes](https://kia-torkashvand.github.io/portfolio/profile.html) · [نسخهٔ فارسی](https://kia-torkashvand.github.io/portfolio/profile-fa.html) · [Résumé PDF](https://kia-torkashvand.github.io/portfolio/Alikia-Torkashvand.pdf)
+**[Explore the apartment](https://kia-torkashvand.github.io/portfolio/)** · [View portfolio](https://kia-torkashvand.github.io/portfolio/profile.html) · [نسخهٔ فارسی](https://kia-torkashvand.github.io/portfolio/profile-fa.html) · [Résumé PDF](https://kia-torkashvand.github.io/portfolio/Alikia-Torkashvand.pdf)
 
 An interactive portfolio by **Alikia Torkashvand**. Walk through a rainy Tehran loft, follow the clues on the investigation board, open the project archive or sit down at the grand piano. A separate English and Persian reading path works without JavaScript or WebGL.
 
@@ -14,14 +14,21 @@ An interactive portfolio by **Alikia Torkashvand**. Walk through a rainy Tehran 
 
 Built with TypeScript, Three.js, Web Audio and Vite. Playwright covers desktop, touch and network loading. The production build runs on a static host.
 
+## Inside the workstation
+
+- [Compare the UI Enhancer checks](https://kia-torkashvand.github.io/portfolio/?visit=desk&case=agent-uiEnhancer). Edit JSX to see why a spread attribute used to fail the file check. The browser reproduces both Python rules on text and never executes the input.
+- [Trace a Mini Podcasts episode](https://kia-torkashvand.github.io/portfolio/?visit=desk&case=MPM12) through a model of the team's background tasks, [search a sample library](https://kia-torkashvand.github.io/portfolio/?visit=desk&case=library-manager), or [try a fictional playlist](https://kia-torkashvand.github.io/portfolio/?visit=desk&case=moonlit). Moonlit's source and data stay private.
+- [Inspect the laptop](https://kia-torkashvand.github.io/portfolio/?visit=desk&case=engineering) for GitHub activity, test and deployment results, and current rendering measurements. Use the tabs to switch screens. Escape takes you back to the desk.
+
 ## Where to start in the code
 
 | Feature | Implementation | What to look for |
 | --- | --- | --- |
 | Piano | [Input](src/ui/piano.ts) and [audio](src/audio/sound.ts) | How touch, keyboard and modeled keys share held notes and the sustain pedal |
 | Rendering | [Scene construction](src/world/kit.ts) and [render loop](src/world/engine.ts) | How grouping objects by location affects draw calls and how frame timing adjusts resolution |
-| Project notes | [Shared data](src/content/profile.ts) and [HTML generation](scripts/reader.mjs) | How the two language versions are built without including the game runtime |
-| Testing | [Walkthrough](tests/walkthrough.mjs) and [loading](tests/loading.mjs) | How to verify a two-finger chord, the hidden studio and a visit with JavaScript disabled |
+| Recruiter pages | [Shared data](src/content/profile.ts) and [HTML generation](scripts/reader.mjs) | How the two language versions are built without including the game runtime |
+| Workstation | [Cases](src/content/cases.ts), [screens](src/world/monitors.ts) and [interactions](src/ui/showcase.ts) | How the two physical screens open detail views and share data with the recruiter pages |
+| Testing | [Workstation](tests/showcase.mjs), [walkthrough](tests/walkthrough.mjs) and [loading](tests/loading.mjs) | How to verify a two-finger chord, the hidden studio and a visit with JavaScript disabled |
 
 ## Run locally
 
@@ -36,9 +43,17 @@ Open the URL printed by Vite. Use an HTTP server for the production directory as
 
 ## Two ways to explore
 
-Open `profile.html` for the English project notes or `profile-fa.html` for Persian. Both pages are built from the same profile data, work without client JavaScript and skip the 3D scene. The case studies link directly into the apartment. Use `?visit=desk`, `?visit=piano` or `?visit=archive` on the home URL to skip the opening. Append `&lang=fa` for Persian. The hidden studio still requires its book.
+Open `profile.html` for the English portfolio or `profile-fa.html` for Persian. Both pages are built from the same profile data, work without client JavaScript and skip the 3D scene. The case studies link directly into the apartment. Use `?visit=desk`, `?visit=piano` or `?visit=archive` on the home URL to skip the opening. Append `&lang=fa` for Persian. The hidden studio still requires its book.
 
 The renderer batches repeated geometry by room and shares an atlas for small labels. Open **Room guide → How it runs** in different areas to inspect draw calls, triangle count, drawing resolution and the median browser frame interval. The values are snapshots from this browser. Frame intervals come from up to 240 recent samples under 500 ms.
+
+### Engineering data
+
+The [Pages build](.github/workflows/pages.yml) requests a public [GitHub snapshot](scripts/engineering.mjs) before bundling. Run `npm run snapshot` to update the local copy explicitly. If GitHub is unavailable during deployment, the build keeps the dated copy in `src/content/engineering.json`.
+
+Contributions cover 365 days of the public calendar, with a grid for the latest 84 days. The repository count includes public forks. Language counts use the primary language of each original public repository reporting one. The test result comes from the UI Enhancer test job, and the deployment status comes from the portfolio's GitHub Pages environment.
+
+The room renders immediately from the snapshot. Opening the laptop checks just the test and deployment results in the background. Successful checks are cached locally for 30 minutes. A failed request leaves the dated results visible. Rendering data is measured locally and stays on the visitor's device.
 
 ## Production
 
@@ -103,6 +118,6 @@ Adaptive quality changes the drawing buffer resolution as frame times change. Gr
 - The opening artwork, city backdrop and the background of The Crossing were generated for this project. The real-time room is modeled in code.
 - Rain, the chase, Western and guitar cues were generated with Sound. The 12-second TV loops use original illustrated scenes. The Crossing uses the existing guitar cue. Midnight Run adds a Web Audio siren to its soundtrack. The game names label the developer’s interests.
 - Poly Haven [Brick Wall 02](https://polyhaven.com/a/brick_wall_02), [Wood Floor Deck](https://polyhaven.com/a/wood_floor_deck), [Dark Wood](https://polyhaven.com/a/dark_wood) and [Wood Table 001](https://polyhaven.com/a/wood_table_001) supply the [CC0](https://polyhaven.com/license) surface textures.
-- Project previews come from Alikia’s linked GitHub Pages demos. [Mini Podcasts](https://github.com/kia-torkashvand/MPM12) describes the marathon project.
+- Project previews come from Alikia’s linked GitHub Pages demos. The two mobile screenshots are from the [Mini Podcasts team repository](https://github.com/Revisto/MPM12) for the Sharif University marathon.
 - Three.js, Lucide, Cormorant Garamond, Manrope and Vazirmatn notices ship in `public/licenses.txt`. The Three.js version is pinned because the range-aware lighting optimization uses its Phong shader chunk.
 - The [community performance guide](https://github.com/cesartevisual/threejs-skills/tree/main/skills/threejs-performance) was used during local development. It is outside the runtime.

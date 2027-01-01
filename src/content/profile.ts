@@ -43,11 +43,12 @@ export const projects: Project[] = [
     id: 'agent-uiEnhancer',
     name: 'UI Enhancer',
     stack: 'Python · Flask · React',
-    source: git + '/agent-uiEnhancer/tree/main/agent',
+    source: git + '/agent-uiEnhancer',
+    live: demo('agent-uiEnhancer'),
     featured: true,
     summary: [
-      'Created a Python tool that reads a Markdown brief and React source files, then validates proposed edits as structured JSON. Exposed the same workflow through Flask and a command-line interface.',
-      'ابزاری با پایتون ساختم که توضیحات مارک‌داون و فایل‌های ری‌اکت را می‌خواند و ساختار JSON تغییرات پیشنهادی را بررسی می‌کند. ابزار از طریق API فلاسک و خط فرمان در دسترس است.',
+      'Built a Python CLI and Flask API to validate proposed React edits before export. Added 19 Python tests, a live React comparison and browser checks in GitHub Actions.',
+      'برای بررسی تغییرات ری‌اکت پیش از ذخیره، خط فرمان پایتون و API فلاسک ساختم. ۱۹ آزمون پایتون و مقایسه تعاملی را با آزمون مرورگر همراه کردم.',
     ],
   },
   {
@@ -80,8 +81,8 @@ export const projects: Project[] = [
     source: git + '/MPM12',
     featured: true,
     summary: [
-      'Our team at Sharif University’s mobile app design marathon paired an Android client with a Django API to help listeners discover short podcasts.',
-      'تیم ما در ماراتون طراحی اپلیکیشن موبایل دانشگاه شریف برای پیدا کردن پادکست‌های کوتاه، یک برنامه اندرویدی را به API جنگو متصل کرد.',
+      'I worked on the mobile interface and backend for a short-form podcast app at Sharif University’s mobile app design marathon. Our team paired Cordova with Django REST Framework.',
+      'در ماراتون طراحی اپلیکیشن دانشگاه شریف روی رابط موبایل و بک‌اند برنامه پادکست کوتاه کار کردم. تیم ما کوردووا را به API جنگو متصل کرد.',
     ],
   },
   {
@@ -166,25 +167,25 @@ export const evidence = () => [
     ),
   ],
   [
-    t('Behind the screen', 'پشت صحنه'),
+    t('From browser to database', 'از مرورگر تا پایگاه داده'),
     t(
       'My back-end toolkit includes Express, Django REST Framework, PostgreSQL and MySQL. I work with SQL, Prisma and Sequelize.',
       'برای توسعه سمت سرور از اکسپرس، جنگو رست، پستگرس و مای‌اس‌کیوال استفاده می‌کنم. با SQL، پریزما و سیکوئلایز کار می‌کنم.',
     ),
   ],
   [
-    t('The workshop', 'کارگاه'),
+    t('Mini Podcasts', 'مینی پادکست'),
     t(
-      'In the archive you’ll find UI Enhancer, Moonlit, a book catalog and our podcast project, alongside earlier work with layouts and motion.',
-      'در بایگانی می‌توانی ابزار بهبود رابط کاربری، مون‌لیت، کتابخانه و پروژه پادکست ما را در کنار کارهای قبلی‌ام در زمینه چیدمان و حرکت ببینی.',
+      'At Sharif University’s mobile app design marathon, I worked on both the mobile interface and backend. Our team built a Persian podcast app for episodes lasting one to five minutes.',
+      'در ماراتون طراحی اپلیکیشن دانشگاه شریف، در توسعه رابط موبایل و بک‌اند مشارکت کردم. تیم ما برنامه‌ای فارسی برای پادکست‌های یک تا پنج دقیقه‌ای ساخت.',
     ),
   ],
-  [t('Across Iran', 'در سراسر ایران'), experience()],
+  [t('Software Developer · ISIRAN', 'توسعه‌دهنده نرم‌افزار · ایزایران'), experience()],
   [
-    t('Off the clock', 'خارج از ساعت کار'),
+    t('Personal projects', 'پروژه‌های شخصی'),
     t(
-      'When I close my laptop, I play piano, get lost in story-driven games, or roll fresh pasta by hand for fettuccine Alfredo.',
-      'وقتی لپ‌تاپم را می‌بندم پیانو می‌زنم، بازی‌های داستانی می‌کنم یا برای فتوچینی آلفردو خمیر تازه درست می‌کنم.',
+      'I built UI Enhancer to review changes to React components. I also brought my piano into this apartment with Three.js, Web Audio and controls for chords and sustain.',
+      'ابزار UI Enhancer را برای بررسی تغییرات ری‌اکت ساختم. برای این خانه نیز پیانویی با Three.js و Web Audio و امکان نواختن آکورد طراحی کردم.',
     ),
   ],
   [
