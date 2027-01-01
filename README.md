@@ -1,8 +1,16 @@
 # Tehran after dark
 
+**[Explore the apartment](https://kia-torkashvand.github.io/portfolio/)** · [Project notes](https://kia-torkashvand.github.io/portfolio/profile.html) · [نسخهٔ فارسی](https://kia-torkashvand.github.io/portfolio/profile-fa.html) · [Résumé PDF](https://kia-torkashvand.github.io/portfolio/Alikia-Torkashvand.pdf)
+
 An interactive portfolio by **Alikia Torkashvand**. Walk through a rainy Tehran loft, follow the clues on the investigation board, open the project archive or sit down at the grand piano. A separate English and Persian reading path works without JavaScript or WebGL.
 
-![The piano, workstation and investigation board against Tehran’s night skyline](docs/loft.jpg)
+[![The piano, workstation and investigation board against Tehran’s night skyline](docs/loft.jpg)](https://kia-torkashvand.github.io/portfolio/)
+
+| [Play the piano](https://kia-torkashvand.github.io/portfolio/?visit=piano) | [Try the workstation](https://kia-torkashvand.github.io/portfolio/?visit=desk) |
+| --- | --- |
+| [![The grand piano with its open journal and playable keys](docs/piano.jpg)](https://kia-torkashvand.github.io/portfolio/?visit=piano) | [![The workstation with an RGB keyboard and two displays](docs/workstation.jpg)](https://kia-torkashvand.github.io/portfolio/?visit=desk) |
+
+[Open the project archive](https://kia-torkashvand.github.io/portfolio/?visit=archive) · [Follow the investigation](https://kia-torkashvand.github.io/portfolio/?visit=board) · [Make pasta](https://kia-torkashvand.github.io/portfolio/?visit=kitchen)
 
 Built with TypeScript, Three.js, Web Audio and Vite. Playwright covers desktop, touch and network loading. The production build runs on a static host.
 
@@ -34,8 +42,11 @@ The renderer batches repeated geometry by room and shares an atlas for small lab
 
 ## Production
 
+The [Pages workflow](.github/workflows/pages.yml) builds every push to `main`, verifies the files and relative links, and publishes only `dist/`. Use the [Actions log](https://github.com/kia-torkashvand/portfolio/actions/workflows/pages.yml) to inspect a deployment.
+
 ```sh
 npm run build
+node scripts/check-site.mjs
 npm run preview
 ```
 
@@ -43,7 +54,7 @@ Publish only the contents of `dist/` on an HTTPS static host. The HTML, assets, 
 
 Use gzip or Brotli for JS, HTML, SVG and CSS. Cache fingerprinted files under `assets/` long term. Revalidate the three HTML files, the PDF and media filenames on subsequent visits. The editable workstation renders user code inside a sandboxed iframe with a separate content security policy. If the host sets its own policy, check the editor before launch.
 
-The root résumé is a private reference. Keep it, `.tools/`, all test artifacts and `node_modules/` off the web server. The public résumé and front end omit the phone number. The audio banks ship in JS chunks to avoid automatic MP3 interception by download managers. The typewriter opens Gmail in a new tab with the destination, subject and message filled in. The visitor may need to sign in and must choose Send. The message is included in the Gmail URL. The portfolio has no mail server and saves no drafts to disk.
+Keep private files, `.tools/`, test artifacts and `node_modules/` off the web server. The public résumé and front end omit the phone number. The audio banks ship in JS chunks to avoid automatic MP3 interception by download managers. The typewriter opens Gmail in a new tab with the destination, subject and message filled in. The visitor may need to sign in and must choose Send. The message is included in the Gmail URL. The portfolio has no mail server and saves no drafts to disk.
 
 ## Update the portfolio
 
