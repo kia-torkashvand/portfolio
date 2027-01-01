@@ -24,45 +24,132 @@ export const skills = [
   ['Data', 'داده‌ها', 'SQL, PostgreSQL, MySQL, Prisma, Sequelize'],
   ['Tools', 'ابزارها', 'Docker, Linux, Git, GitHub'],
 ]
+export const portfolioUrl = 'https://kia-torkashvand.github.io/portfolio/'
 export const demo = (repo: string) => 'https://kia-torkashvand.github.io/' + repo + '/'
-export const projects = [
-  [
-    'Library Manager',
-    'library-manager',
-    'A JavaScript library manager that stores book records locally between visits.',
-    'مدیریت کتابخانه با جاوااسکریپت و ذخیره اطلاعات کتاب‌ها در حافظه محلی مرورگر.',
-  ],
-  [
-    'Pato Restaurant',
-    'group-project-pato-restaurant',
-    'A restaurant site built as a team using HTML and CSS.',
-    'پروژه گروهی طراحی رابط کاربری یک رستوران.',
-  ],
-  [
-    'Glint',
-    'first-tailwind-project-glint',
-    'A multi-section agency landing page styled with Tailwind CSS.',
-    'اولین تجربه من در پیاده‌سازی طرح با تیلویند.',
-  ],
-  [
-    'Parallax',
-    'parallax-project',
-    'Layered images move at different speeds as you scroll through a film-inspired site.',
-    'آزمایشی برای ایجاد حس عمق با اسکرول.',
-  ],
-  [
-    'Card Input',
-    'card-input-js',
-    'An interactive card form and visual preview in JavaScript.',
-    'تمرین جاوااسکریپت برای ورود اطلاعات کارت.',
-  ],
-  [
-    'Mini Podcasts',
-    'MPM12',
-    'A short-form podcast platform from Sharif University’s mobile app design marathon.',
-    'پلتفرم پادکست کوتاه در ماراتون طراحی اپلیکیشن موبایل دانشگاه شریف.',
-  ],
+
+// A source link is always explicit. Private work has a public summary only.
+export interface Project {
+  id: string
+  name: string
+  stack: string
+  summary: [string, string]
+  source?: string
+  live?: string
+  thumbnail?: number
+  featured?: boolean
+}
+export const projects: Project[] = [
+  {
+    id: 'agent-uiEnhancer',
+    name: 'UI Enhancer',
+    stack: 'Python · Flask · React',
+    source: git + '/agent-uiEnhancer/tree/main/agent',
+    featured: true,
+    summary: [
+      'Created a Python tool that reads a Markdown brief and React source files, then validates proposed edits as structured JSON. Exposed the same workflow through Flask and a command-line interface.',
+      'ابزاری با پایتون ساختم که توضیحات مارک‌داون و فایل‌های ری‌اکت را می‌خواند و ساختار JSON تغییرات پیشنهادی را بررسی می‌کند. ابزار از طریق API فلاسک و خط فرمان در دسترس است.',
+    ],
+  },
+  {
+    id: 'moonlit',
+    name: 'Moonlit',
+    stack: 'Next.js · TypeScript · Supabase',
+    featured: true,
+    summary: [
+      'Built a private music dashboard with track uploads, duplicate detection, drag-and-drop playlist ordering and listening statistics.',
+      'یک پنل خصوصی مدیریت موسیقی برای بارگذاری آهنگ، شناسایی موارد تکراری، مرتب‌سازی فهرست‌های پخش و مرور آمار شنیدن ساختم.',
+    ],
+  },
+  {
+    id: 'library-manager',
+    name: 'Library Manager',
+    stack: 'JavaScript · HTML · CSS · localStorage',
+    source: git + '/library-manager',
+    live: demo('library-manager'),
+    thumbnail: 0,
+    featured: true,
+    summary: [
+      'Implemented a search across titles, authors, years and categories in a browser-based book catalog. Saved records locally so readers can return without signing in.',
+      'فهرست کتابی ساختم که نام کتاب، نویسنده، سال و دسته‌بندی را با یک جست‌وجو بررسی می‌کند و داده‌ها را در مرورگر نگه می‌دارد.',
+    ],
+  },
+  {
+    id: 'MPM12',
+    name: 'Mini Podcasts',
+    stack: 'Django REST Framework · Celery · Redis · Cordova',
+    source: git + '/MPM12',
+    featured: true,
+    summary: [
+      'Our team at Sharif University’s mobile app design marathon paired an Android client with a Django API to help listeners discover short podcasts.',
+      'تیم ما در ماراتون طراحی اپلیکیشن موبایل دانشگاه شریف برای پیدا کردن پادکست‌های کوتاه، یک برنامه اندرویدی را به API جنگو متصل کرد.',
+    ],
+  },
+  {
+    id: 'first-tailwind-project-glint',
+    name: 'Glint',
+    stack: 'Tailwind CSS · HTML',
+    source: git + '/first-tailwind-project-glint',
+    live: demo('first-tailwind-project-glint'),
+    thumbnail: 2,
+    summary: [
+      'Built a responsive agency page with Tailwind CSS. The project grid and navigation adapt to the available screen width.',
+      'یک صفحه معرفی آژانس با تیلویند ساختم که چیدمان پروژه‌ها و پیمایش آن متناسب با عرض نمایشگر تغییر می‌کند.',
+    ],
+  },
+  {
+    id: 'parallax-project',
+    name: 'Parallax',
+    stack: 'JavaScript · CSS',
+    source: git + '/parallax-project',
+    live: demo('parallax-project'),
+    thumbnail: 3,
+    summary: [
+      'An early experiment in scroll-driven depth. JavaScript scales background layers and moves the text independently.',
+      'آزمایشی برای ایجاد حس عمق هنگام اسکرول با تغییر مقیاس لایه‌های زمینه و حرکت جداگانه متن در جاوااسکریپت.',
+    ],
+  },
+  {
+    id: 'group-project-pato-restaurant',
+    name: 'Pato Restaurant',
+    stack: 'HTML · CSS Grid',
+    source: git + '/group-project-pato-restaurant',
+    live: demo('group-project-pato-restaurant'),
+    thumbnail: 1,
+    summary: [
+      'Our team built a restaurant website with CSS Grid, image galleries and animated transitions.',
+      'در یک پروژه گروهی، وب‌سایت رستورانی با چیدمان گرید، گالری عکس و انیمیشن‌های سی‌اس‌اس ساختیم.',
+    ],
+  },
+  {
+    id: 'card-input-js',
+    name: 'Card Input',
+    stack: 'JavaScript · HTML · CSS',
+    source: git + '/card-input-js',
+    live: demo('card-input-js'),
+    thumbnail: 4,
+    summary: [
+      'An interactive form that updates a card preview as you type. Try it with fictional details only.',
+      'فرمی که پیش‌نمایش کارت را هم‌زمان با تایپ تغییر می‌دهد. فقط از اطلاعات ساختگی استفاده کنید.',
+    ],
+  },
 ]
+export const featuredProjects = projects.filter((p) => p.featured)
+export const resumeSkills = [
+  [
+    'Front end',
+    'رابط کاربری',
+    'TypeScript, JavaScript, React, Next.js, HTML, CSS, Tailwind CSS, Three.js',
+  ],
+  ['Back end', 'سمت سرور', 'Python, Django, Django REST Framework, Flask, Node.js, Express, REST APIs'],
+  ['Data', 'داده‌ها', 'SQL, PostgreSQL, MySQL, Supabase, Prisma, Sequelize'],
+  ['Tools', 'ابزارها', 'Git, Docker, Linux, Playwright, GitHub Actions'],
+]
+export const jobDates = () => t('2025–Present', 'آذر ۱۴۰۴ تاکنون')
+export const experience = () =>
+  t(
+    'Built full-stack software from scratch and support nationwide systems now in use.',
+    'نرم‌افزارهای فول‌استک را از پایه توسعه داده‌ام و از سامانه‌های سراسری در حال استفاده پشتیبانی می‌کنم.',
+  )
 export const evidence = () => [
   [
     t('Beginnings', 'شروع مسیر'),
@@ -88,17 +175,11 @@ export const evidence = () => [
   [
     t('The workshop', 'کارگاه'),
     t(
-      'My projects include a library manager, a restaurant site built with a team, and experiments in scroll-driven design. The archive drawers hold the source links.',
-      'مدیریت کتابخانه، وب‌سایت گروهی رستوران و آزمایش‌های پارالاکس از کارهای من هستند. پیوندهای کد در بایگانی است.',
+      'In the archive you’ll find UI Enhancer, Moonlit, a book catalog and our podcast project, alongside earlier work with layouts and motion.',
+      'در بایگانی می‌توانی ابزار بهبود رابط کاربری، مون‌لیت، کتابخانه و پروژه پادکست ما را در کنار کارهای قبلی‌ام در زمینه چیدمان و حرکت ببینی.',
     ),
   ],
-  [
-    t('Across Iran', 'در سراسر ایران'),
-    t(
-      'I work at ISIRAN, where I’ve spent a year developing nationwide software projects for Iran’s Ministry of Education.',
-      'در ایزایران مشغول کارم و یک سال است که روی توسعه پروژه‌های کشوری وزارت آموزش و پرورش کار می‌کنم.',
-    ),
-  ],
+  [t('Across Iran', 'در سراسر ایران'), experience()],
   [
     t('Off the clock', 'خارج از ساعت کار'),
     t(

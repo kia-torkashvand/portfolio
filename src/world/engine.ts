@@ -3,6 +3,8 @@ import { Kit, localLights, vec, type V } from './kit'
 import { volume } from './book'
 import { apartment } from './apartment'
 import {
+  drawerBase,
+  drawerPitch,
   awardShot,
   focusShot,
   shelfHeight,
@@ -495,8 +497,9 @@ export async function loadWorld(
       here === 'archive' &&
       trace.ray.intersectPlane(new T.Plane(new T.Vector3(-1, 0, 0), 6.28), temp)
     ) {
-      const i = Math.round((temp.y - 0.16) / 0.245)
-      if (i >= 0 && i < 6 && Math.abs(temp.z + 1.11) < 0.508) return { kind: 'drawer', index: i }
+      const i = Math.floor((temp.y - drawerBase) / drawerPitch)
+      if (i >= 0 && i < model.desk.drawer.length && Math.abs(temp.z + 1.11) < 0.508)
+        return { kind: 'drawer', index: i }
     }
     if (here === 'secret') {
       const r = model.desk.radio,

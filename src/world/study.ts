@@ -18,6 +18,7 @@ import { Circuit, Props, colors, bulb, blue } from './props'
 import { keyboard, workstation } from './workstation'
 import { receiver } from './signal'
 import { investigation } from './investigation'
+import { drawerBase, drawerPitch } from './layout'
 import { projects, skills } from '../content/profile'
 function library(k: Kit, p: Props) {
   const shelf = k.group([-6.77, 0, -3.62], Math.PI / 2, k.root),
@@ -95,9 +96,10 @@ export function study(k: Kit, p: Props) {
   p.table(desk, 0, 0, 2.96, 1.13, 0.81)
   const drawer = k.group([6.59, 0, -1.11], -Math.PI / 2, k.root),
     pulls: T.Group[] = []
-  for (let i = 0; i < 6; i++) {
-    const y = 0.16 + i * 0.245,
+  for (let i = 0; i < projects.length; i++) {
+    const y = drawerBase + (i + 0.5) * drawerPitch,
       dr = k.group([0, y, 0], 0, drawer)
+    dr.scale.y = drawerPitch / 0.245
     pulls.push(dr)
     k.b(dr, [0, -0.103, 0], [1.01, 0.03, 0.505], k.wood)
     for (const s of [-1, 1]) {
@@ -120,7 +122,7 @@ export function study(k: Kit, p: Props) {
       k.cyl(dr, [s * 0.352, 0.007, 0.311], 0.021, 0.012, iron, [Math.PI / 2, 0, 0])
       k.b(dr, [s * 0.352, 0.007, 0.318], [0.004, 0.032, 0.004], gold)
     }
-    k.label(dr, [0, 0.079, 0.291], 0.43, 0.048, projects[i][0])
+    k.label(dr, [0, 0.079, 0.291], 0.43, 0.048, projects[i].name)
     k.batch(dr)
   }
   for (const s of [-1, 1]) {

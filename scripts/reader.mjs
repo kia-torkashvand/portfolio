@@ -23,14 +23,40 @@ export function reader() {
   }
 }
 async function content(fa) {
-  const { t, name, title, portrait, git, linkedin, email, pdf, projects, skills, evidence, demo } =
-    await loadProfile(fa)
+  const {
+    t,
+    name,
+    title,
+    portrait,
+    git,
+    linkedin,
+    email,
+    pdf,
+    projects,
+    resumeSkills,
+    experience,
+    jobDates,
+  } = await loadProfile(fa)
   const contact =
     'https://mail.google.com/mail/?' + new URLSearchParams({ view: 'cm', fs: '1', to: email })
   const anchor = (url, label, cls = '') => '<a class="' + cls + '" href="' + url + '">' + label + '</a>'
   const lang = fa ? 'fa' : 'en'
   const visit = (id, label) =>
     anchor('./?visit=' + id + '&amp;lang=' + lang, label + ' <span aria-hidden="true">↗</span>')
+  const feature = (id) => {
+    const project = projects.find((p) => p.id === id)
+    const { name: title, stack: tools, summary, source, live } = project
+    return {
+      id,
+      title,
+      tools,
+      text: t(...summary),
+      links: [
+        ...(source ? [anchor(source, t('View source', 'مشاهده کد'))] : []),
+        ...(live ? [anchor(live, t('Live demo', 'اجرای برنامه'))] : []),
+      ],
+    }
+  }
   const cases = [
     {
       id: 'apartment',
@@ -50,53 +76,65 @@ async function content(fa) {
         'با پلی‌رایت مسیرهای دسکتاپ و لمسی بررسی می‌شوند. یک آزمون جدا با محدود کردن سرعت شبکه بررسی می‌کند که باز کردن بایگانی پس از ورود، درخواست تازه‌ای به سایت نفرستد.',
       ),
       links: [
+        anchor(git + '/portfolio', t('Source code', 'کد منبع')),
         visit('desk', t('Try the editor', 'ویرایشگر')),
         visit('piano', t('Play piano', 'نواختن پیانو')),
         visit('archive', t('Open the archive', 'بایگانی')),
       ],
     },
     {
-      id: 'MPM12',
-      kind: t('Sharif University · Team project', 'دانشگاه شریف · پروژه گروهی'),
-      title: t('Mini Podcasts', 'مینی پادکست'),
-      tools: 'Django REST Framework · Celery · Redis · Cordova',
-      text: t(
-        'I took part in Sharif University’s mobile app design marathon. Our project explored how listeners could find one-to-five-minute podcasts and quickly decide what to play.',
-        'در ماراتون طراحی اپلیکیشن موبایل دانشگاه شریف شرکت کردم. در پروژه گروهی ما، شنونده می‌تواند پادکست‌های یک تا پنج دقیقه‌ای پیدا کند و برای انتخاب قسمت مناسب از خلاصه آن کمک بگیرد.',
-      ),
+      ...feature('agent-uiEnhancer'),
+      kind: t('Developer tool', 'ابزار توسعه'),
       detail: t(
-        'The team documented a Python API, background tasks and an Android client. The repository describes how transcription, summaries and tags support discovery.',
-        'مستندات تیم شامل API پایتون، اجرای کارها در پس‌زمینه و برنامه اندروید است. در مخزن پروژه کاربرد تبدیل گفتار به متن، خلاصه و برچسب‌گذاری برای کشف محتوا توضیح داده شده است.',
+        'The tool reads a project brief and collects relevant source files while skipping dependencies and build output. It checks every proposed edit for a file type, path, language and nonempty content.',
+        'ابزار توضیحات پروژه و فایل‌های مرتبط را می‌خواند و از وابستگی‌ها و خروجی ساخت می‌گذرد. سپس نوع فایل، مسیر، زبان و محتوای هر تغییر پیشنهادی را بررسی می‌کند.',
       ),
       proof: t(
-        'The shared repository includes the server, mobile client, screenshots and project overview. The technologies listed here describe the team’s stack.',
-        'مخزن مشترک شامل کد سرور، نسخه موبایل، تصاویر و معرفی پروژه است. فناوری‌های این بخش مربوط به کل تیم است.',
+        'The repository includes a React task card before and after the changes. Compare the two components or inspect the validation rules directly.',
+        'مخزن شامل دو نسخه از یک کارت وظیفه در ری‌اکت است. می‌توانید دو نسخه را مقایسه کنید یا قواعد اعتبارسنجی را بخوانید.',
       ),
       links: [
-        anchor(git + '/MPM12', t('Project repository', 'مخزن پروژه')),
-        anchor('https://github.com/Revisto/MPM12', t('Original team repository', 'مخزن اصلی تیم')),
+        ...feature('agent-uiEnhancer').links,
+        anchor(
+          git + '/agent-uiEnhancer/tree/main/agent/examples',
+          t('Compare examples', 'مقایسه نمونه‌ها'),
+        ),
+        anchor(
+          git + '/agent-uiEnhancer/blob/main/agent/ui_agent/output_validator.py',
+          t('Read validator', 'اعتبارسنجی'),
+        ),
       ],
     },
     {
-      id: 'library-manager',
+      ...feature('moonlit'),
+      kind: t('Private project', 'پروژه خصوصی'),
+    },
+    {
+      ...feature('library-manager'),
       kind: t('Browser application', 'برنامه تحت وب'),
-      title: t('Library Manager', 'مدیریت کتابخانه'),
-      tools: 'JavaScript · HTML · CSS · localStorage',
-      text: t(
-        'I built a searchable book catalog. A single field matches titles, authors, publication years and categories.',
-        'یک فهرست جست‌وجوپذیر کتاب ساختم که نام کتاب، نویسنده، سال انتشار و دسته‌بندی را در یک فیلد جست‌وجو می‌کند.',
-      ),
       detail: t(
-        'Browser storage keeps the catalog between visits with no account or server. It also ties the collection to one browser profile. Clearing site data removes the records.',
-        'ذخیره‌سازی مرورگر، کتاب‌ها را بدون حساب کاربری یا سرور نگه می‌دارد. در نتیجه، فهرست به همان مرورگر وابسته است و با پاک کردن داده‌های سایت حذف می‌شود.',
+        'Browser storage makes this catalog usable without an account or server. Clearing the browser’s site data also clears the records.',
+        'ذخیره‌سازی در مرورگر به حساب کاربری یا سرور نیاز ندارد. پاک کردن داده‌های سایت، فهرست کتاب‌ها را هم حذف می‌کند.',
       ),
       proof: t(
-        'Add a sample book, reload the demo and search for its author. The record should still appear.',
-        'یک کتاب آزمایشی وارد کن، صفحه را دوباره بارگذاری کن و نام نویسنده را جست‌وجو کن. کتاب باید همچنان در فهرست باشد.',
+        'Add a book, reload the demo and search for part of its author’s name. Then search by year or category to find the same record.',
+        'یک کتاب اضافه کن، صفحه را دوباره بارگذاری کن و بخشی از نام نویسنده، سال یا دسته‌بندی را جست‌وجو کن.',
+      ),
+    },
+    {
+      ...feature('MPM12'),
+      kind: t('Sharif University · Team project', 'دانشگاه شریف · پروژه گروهی'),
+      detail: t(
+        'The team built an Android client in Cordova and used Django REST Framework for the API. Background jobs handle transcription and summaries.',
+        'تیم برای برنامه اندروید از کوردووا و برای API از جنگو رست استفاده کرد. تبدیل گفتار به متن و خلاصه‌سازی در پس‌زمینه اجرا می‌شوند.',
+      ),
+      proof: t(
+        'The shared project includes the mobile interface, API and screenshots. The stack here describes the team’s work.',
+        'مخزن مشترک شامل رابط موبایل، API و تصاویر است. فناوری‌های این بخش مربوط به کل تیم است.',
       ),
       links: [
-        anchor(demo(projects[0][1]), t('Live demo', 'اجرای برنامه')),
-        anchor(git + '/library-manager/blob/main/index.html', t('Read the code', 'مشاهده کد')),
+        anchor('https://github.com/Revisto/MPM12', t('Team repository', 'مخزن تیم')),
+        anchor(git + '/MPM12/tree/master/screenshots', t('Screenshots', 'تصاویر')),
       ],
     },
   ]
@@ -114,8 +152,8 @@ async function content(fa) {
  </aside>
  <div class="work">
  <section><h2>${t('Experience', 'تجربه کاری')}</h2>
- <div class="line"><h3>${t('Software Developer', 'توسعه‌دهنده نرم‌افزار')}</h3><small>${t('ISIRAN · Current', 'ایزایران · شاغل')}</small></div>
- <p>${evidence()[4][1]}</p>
+ <div class="line"><h3>${t('Software Developer', 'توسعه‌دهنده نرم‌افزار')}</h3><small>${t('ISIRAN', 'ایزایران')} · ${jobDates()}</small></div>
+ <p>${experience()}</p>
  </section>
  <section><h2>${t('Selected projects', 'پروژه‌های منتخب')}</h2>
  ${cases
@@ -124,13 +162,22 @@ async function content(fa) {
  <div class="label">0${i + 1} <i></i> ${v.kind}</div>
  <h3><a href="#${v.id}">${v.title}</a></h3>
  <bdi class="tools">${v.tools}</bdi><p>${v.text}</p>
- <details ${i === 0 ? 'open' : ''}><summary>${t('Engineering notes', 'جزئیات فنی')}</summary><div><p>${v.detail}</p><p>${v.proof}</p></div></details>
- <nav>${v.links.join('')}</nav></article>`,
+ ${v.detail ? `<details ${i === 0 ? 'open' : ''}><summary>${t('Engineering notes', 'جزئیات فنی')}</summary><div><p>${v.detail}</p><p>${v.proof}</p></div></details>` : ''}
+ ${v.links.length ? '<nav>' + v.links.join('') + '</nav>' : ''}</article>`,
+   )
+   .join('')}
+ </section>
+ <section><h2>${t('Earlier web projects', 'پروژه‌های قبلی وب')}</h2>
+ ${projects
+   .filter((p) => !p.featured)
+   .map(
+     (p) =>
+       `<p>${anchor(p.source, p.name)} · <bdi>${p.stack}</bdi> · ${anchor(p.live, t('Live demo', 'نمایش زنده'))}</p>`,
    )
    .join('')}
  </section>
  <section><h2>${t('Skills', 'مهارت‌ها')}</h2>
- <dl>${skills.map((s) => '<dt>' + s[fa ? 1 : 0] + '</dt><dd><bdi>' + s[2] + '</bdi></dd>').join('')}</dl></section>
+ <dl>${resumeSkills.map((s) => '<dt>' + s[fa ? 1 : 0] + '</dt><dd><bdi>' + s[2] + '</bdi></dd>').join('')}</dl></section>
  <section><h2>${t('Education', 'تحصیلات')}</h2>
  <p>${t('Computer science at Islamic Azad University, Science and Research Branch, since 2023.', 'دانشجوی علوم کامپیوتر دانشگاه آزاد اسلامی واحد علوم و تحقیقات از ۲۰۲۳.')}</p>
  <p>${t('Graduated with highest honors from Parnian IT Institute’s front-end program, 2024–2025.', 'فارغ‌التحصیل دوره فرانت‌اند پارنیان با رتبه ممتاز، ۲۰۲۴ تا ۲۰۲۵.')}</p></section>

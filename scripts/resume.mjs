@@ -1,71 +1,91 @@
 import { chromium } from 'playwright'
 import { existsSync } from 'node:fs'
-import { resolve } from 'node:path'
+import { writeFile } from 'node:fs/promises'
 import { loadProfile } from './reader.mjs'
-const { name, title, email, linkedin, git, skills, projects } = await loadProfile()
-// Set this only once the static site has a public HTTPS address.
-const destination = process.env.PORTFOLIO_URL
-function projectTitle() {
-  const text = 'Tehran after dark'
-  if (!destination) return text
-  const site = new URL(destination)
-  if (site.protocol !== 'https:' || site.username || site.password || site.hash || site.search)
-    throw new Error('Use an HTTPS site root for PORTFOLIO_URL.')
-  if (!site.pathname.endsWith('/')) site.pathname += '/'
-  return '<a href="' + new URL('profile.html#apartment', site).href + '">' + text + '</a>'
+
+const {
+  name,
+  title,
+  email,
+  linkedin,
+  git,
+  portfolioUrl,
+  resumeSkills,
+  featuredProjects,
+  experience,
+  jobDates,
+} = await loadProfile()
+const link = (url, label) => '<a href="' + url + '">' + label + '</a>'
+const site = new URL(portfolioUrl)
+const short = (url) => url.replace('https://', '').replace(/\/$/, '')
+const projectLink = (id) => new URL('profile.html#' + id, site).href
+const apartment = {
+  name: 'Tehran after dark',
+  id: 'apartment',
+  stack: 'TypeScript · Three.js · Web Audio · Playwright',
+  source: git + '/portfolio',
+  live: site.href,
+  summary: [
+    'Developed a 3D portfolio in English and Persian with adaptive graphics and a playable piano. Automated tests cover keyboard and touch controls, slow connections and a WebGL-free profile.',
+  ],
 }
-const library = projects.find(([, repo]) => repo === 'library-manager')
-const podcast = projects.find(([, repo]) => repo === 'MPM12')
+function entry(p) {
+  const references = [p.source ? link(p.source, 'Code') : '', p.live ? link(p.live, 'Demo') : '']
+    .filter(Boolean)
+    .join(' &nbsp;·&nbsp; ')
+  return `<section><h3><small>${references}</small>${link(projectLink(p.id), p.name)} <span> &nbsp; / &nbsp; ${p.stack}</span></h3><p>${p.summary[0]}</p></section>`
+}
+const html = `<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>${name()} | ${title()}</title>
+<style>
+@page{size:A4;margin:15mm 16mm}
+*{box-sizing:border-box}
+body{margin:0;font:10.6pt/1.435 Arial,sans-serif;color:#232f38;-webkit-print-color-adjust:exact}
+header{border-top:3px solid #175760;padding-top:9px}
+h1{margin:0 0 3px;color:#142d3c;font: bold 29pt/1.1 Georgia,serif;letter-spacing:-.6pt}
+.role{color:#176366;font-size:13pt;font-weight:bold}
+.city{color:#52606a;font-size:10.8pt;font-weight:normal}
+nav{display:flex;justify-content:space-between;align-items:baseline;font-size:9.6pt;margin:8px 0 9px;gap:10px}
+h2{margin:16px 0 8px;font:bold 10.5pt Arial;text-transform:uppercase;letter-spacing:1.35pt;color:#155358;border-bottom:1px solid #bdcfd0;padding-bottom:4px}
+h3{font-size:11.3pt;margin:0;color:#142d3c}
+h3 span{font-size:9.6pt;font-weight:normal;color:#405462}
+p{margin:2px 0 0}
+section{break-inside:avoid}
+section+section{margin-top:10px}
+a{color:#174e61;text-decoration:underline;text-underline-offset:2.1px}
+small{float:right;font-size:9.8pt;font-weight:normal;color:#395965}
+strong{color:#152f3d}
+</style></head>
+<body>
+<header>
+<h1>${name()}</h1>
+<div class="role">${title()} <span class="city"> &nbsp;·&nbsp; Tehran, Iran</span></div>
+<nav>${link('mailto:' + email, email)} ${link(site.href, short(site.href))} ${link(git, 'GitHub')} ${link(linkedin, 'LinkedIn')}</nav>
+</header>
+<p>I build web applications with React, TypeScript, Python and Node.js. My work spans user interfaces, backend services, API integrations and relational databases.</p>
+<h2>Experience</h2>
+<h3><small>${jobDates()}</small>Software Developer &nbsp;·&nbsp; ISIRAN</h3>
+<p>${experience()}</p>
+<h2>Selected projects</h2>
+${[apartment, ...featuredProjects].map(entry).join('')}
+<h2>Technical skills</h2>
+${resumeSkills.map((s) => '<p><strong>' + s[0] + '</strong> &nbsp; ' + s[2] + '</p>').join('')}
+<h2>Education</h2>
+<p><small>2023–Present</small><strong>Computer Science</strong> · Islamic Azad University, Science and Research Branch</p>
+<p><small>2024–2025</small><strong>Front-End Development</strong> · Parnian IT Institute · Graduated with highest honors</p>
+<h2>Languages</h2>
+<p>Persian (native) &nbsp;·&nbsp; English (fluent) &nbsp;·&nbsp; French (beginner)</p>
+</body></html>`
 const channel =
   process.env.CHROME_CHANNEL || (!existsSync(chromium.executablePath()) ? 'chrome' : undefined)
 const browser = await chromium.launch({ channel })
 try {
   const page = await browser.newPage()
-  await page.setContent(`<!doctype html>
-<html lang="en"><title>${name()} | ${title()}</title>
-<style>
-@page{size:A4;margin:14mm 16mm}
-body{margin:0;color:#222c36;font:10.5pt/1.4 Arial,sans-serif}
-h1{margin:0;font:bold 31pt/1.2 Georgia;color:#142739}
-h2{font:700 15pt Georgia;margin:16px 0 8px;color:#163e50;border-bottom:1px solid #b3bfc7;padding-bottom:5px}
-h3,p{margin:4px 0}
-h3{font-size:11pt}
-.role{font-weight:600;font-size:13pt;color:#804727;margin:4px 0 8px}
-.links{font-size:10pt;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-a{color:#184c62;text-decoration:underline;text-underline-offset:3px}
-small{font:10pt Arial;float:right;color:#5a6873}
-b{color:#26343e}
-.projects p{font-size:10.25pt;margin-bottom:8px}
-.projects b{font-size:10.75pt}
-</style>
-<h1>${name()}</h1><div class="role">${title()} &nbsp; · &nbsp; Tehran, Iran</div>
-<div class="links"><a href="mailto:${email}">${email}</a><a href="${git}">github.com/kia-torkashvand</a><a href="${linkedin}">LinkedIn</a></div>
-<h2>Profile</h2>
-<p>I build web interfaces with React and TypeScript and work with Express, Django REST Framework and relational databases. I also build interactive 3D experiences for the web.</p>
-<h2>Experience</h2>
-<h3>Software Developer &nbsp;·&nbsp; ISIRAN <small>Current position</small></h3>
-<p>For the past year, I have worked on nationwide software projects for Iran’s Ministry of Education.</p>
-<h2>Technical skills</h2>
-${skills.map((s) => '<p><b>' + s[0] + '</b> &nbsp; ' + s[2] + '</p>').join('')}
-<h2>Selected projects</h2>
-<div class="projects">
-<p><b>${projectTitle()} · TypeScript, Three.js, Web Audio</b><br>Built a bilingual 3D portfolio with a playable piano and adaptive rendering. Playwright tests check desktop and touch controls, slow connections and access without WebGL.</p>
-<p><b><a href="${git}/${podcast[1]}">${podcast[0]}</a> · Sharif University mobile app design marathon</b><br>Worked on a team project for discovering short podcasts. The team paired an Android client with Django REST Framework, Celery and Redis.</p>
-<p><b><a href="${git}/${library[1]}">${library[0]}</a> · JavaScript, HTML, CSS</b><br>Built a searchable book catalog that keeps records in browser storage across visits. One search field matches titles, authors, categories and publication years.</p>
-</div>
-<h2>Education</h2>
-<h3>Computer Science <small>2023 – Present</small></h3><p>Islamic Azad University, Science and Research Branch</p>
-<h3>Front-End Development <small>2024 – 2025</small></h3><p>Parnian IT Institute · Graduated with highest honors</p>
-<h2>Languages</h2><p>Persian (native) &nbsp; · &nbsp; English (fluent) &nbsp; · &nbsp; French (beginner)</p>
-</html>`)
-  const file = await page.pdf({
-    path: resolve('public/Alikia-Torkashvand.pdf'),
-    preferCSSPageSize: true,
-    printBackground: true,
-    tagged: true,
-  })
-  const pages = file.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length
-  if (pages !== 1) throw Error('Review the résumé pagination before publishing.')
+  await page.setContent(html)
+  const file = await page.pdf({ preferCSSPageSize: true, printBackground: true, tagged: true })
+  if (file.toString('latin1').match(/\/Type\s*\/Page\b/g)?.length !== 1)
+    throw Error('Review the résumé pagination before publishing.')
+  await writeFile('public/Alikia-Torkashvand.pdf', file)
   console.log('Tagged single-page PDF generated.')
 } finally {
   await browser.close()

@@ -1,8 +1,8 @@
 import {
   t,
-  demo,
   label,
   evidence,
+  jobDates,
   name,
   email,
   git,
@@ -232,7 +232,7 @@ export function activities(
         t('Highest honors', 'رتبه ممتاز'),
         t('UI → API → SQL', 'UI → API → SQL'),
         t('Six projects', 'شش پروژه'),
-        t('ISIRAN · Current', 'ایزایران · اکنون'),
+        t('ISIRAN · ', 'ایزایران · ') + jobDates(),
         t('After hours', 'اوقات فراغت'),
         t('Case closed', 'پرونده بسته شد'),
       ][index]
@@ -251,14 +251,27 @@ export function activities(
           `<h2>${category[fa ? 1 : 0]}</h2><div class="books">${names.map((s) => b('skill:' + s, s, 'plain')).join('')}</div><p id="book">${t('Pick a volume to read its notes. Look for the key to the studio.', 'یک کتاب انتخاب کن و دنبال کلید استودیو بگرد.')}</p>${step(4)}${b('unlock', hasKey() ? t('Enter hidden studio', 'ورود به استودیو') : icon('Lock', 15) + t('Find the book about containers', 'کتاب مربوط به کانتینرها را پیدا کن'), 'hint')}`,
       )
     } else if (id === 'archive') {
-      const [title, repo, en, ir] = projects[index]
+      const project = projects[index]
+      const preview = project.thumbnail == null ? undefined : previews[project.thumbnail]
+      const source = project.source
+        ? link(project.source, 'GitHub ' + icon('ExternalLink', 15), 'plain')
+        : ''
+      const live = project.live
+        ? link(project.live, t('Live demo', 'نمایش زنده') + icon('ExternalLink', 15), 'primary')
+        : ''
+      const notes = project.featured
+        ? link(
+            profilePage() + '#' + project.id,
+            t('Project notes', 'شرح پروژه') + icon('ExternalLink', 14),
+            live ? 'hint' : 'primary',
+          )
+        : ''
       panel(
         h +
-          `<h2>${title}</h2>${index < 5 ? '<span id="screen-grab"></span>' : ''}<p>${t(en, ir)}</p><div class="line">${link(git + '/' + repo, 'GitHub ' + icon('ExternalLink', 15), 'plain')}${index < 5 ? link(demo(repo), t('Live demo', 'نمایش زنده') + icon('ExternalLink', 15), 'primary') : ''}</div>${index === 0 || index === 5 ? link(profilePage() + '#' + repo, t('Project notes', 'شرح پروژه') + icon('ExternalLink', 14), 'hint') : ''}${step(6)}`,
+          `<h2>${project.name}</h2>${preview ? '<span id="screen-grab"></span>' : ''}<small><bdi>${project.stack}</bdi></small><p>${t(...project.summary)}</p><div class="line">${source}${live}${notes}</div>${step(projects.length)}`,
       )
-      if (index < 5) {
-        const preview = previews[index]
-        preview.alt = title
+      if (preview) {
+        preview.alt = project.name
         preview.className = 'preview'
         $('#screen-grab').replaceWith(preview)
       }
@@ -348,8 +361,8 @@ export function activities(
             'واحد علوم و تحقیقات · از ۲۰۲۳ تاکنون',
           ),
           body: t(
-            'I began studying computer science in Tehran in 2023. Alongside my studies, I develop nationwide education software at ISIRAN.',
-            'از سال ۲۰۲۳ در تهران علوم کامپیوتر می‌خوانم. هم‌زمان در ایزایران روی نرم‌افزارهای کشوری آموزش و پرورش کار می‌کنم.',
+            'I began studying computer science in Tehran in 2023. Since 2025 I’ve combined my studies with full-stack development at ISIRAN.',
+            'از سال ۲۰۲۳ در تهران علوم کامپیوتر می‌خوانم. از آذر ۱۴۰۴ در کنار تحصیل، در ایزایران به عنوان توسعه‌دهنده فول‌استک مشغول به کارم.',
           ),
           action: b('resume', icon('FileText') + t('View résumé', 'مشاهده رزومه'), 'plain'),
         },
@@ -472,7 +485,7 @@ export function activities(
       index = Math.max(-1, Math.min(6, index + delta))
       world.board(index)
     } else if (id === 'archive') {
-      index = (index + 6 + delta) % 6
+      index = (index + projects.length + delta) % projects.length
       world.drawer(index)
     } else if (id === 'library') {
       selectedBook = ''
@@ -487,7 +500,9 @@ export function activities(
         help: 'whoami · skills · projects · experience · education · github · resume · contact · clear · secrets',
         whoami: name() + ' — Full-Stack Developer',
         skills: skills.map((s) => s[2]).join('\n'),
-        projects: projects.map((p) => git + '/' + p[1]).join('\n'),
+        projects: projects
+          .map((p) => p.source ?? p.name + ' · ' + t('Private project', 'پروژه خصوصی'))
+          .join('\n'),
         experience: evidence()[4][1],
         education: evidence()[0][1],
         github: git,

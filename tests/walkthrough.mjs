@@ -196,13 +196,32 @@ async function test(mobile = false) {
       'walk after reading',
     )
     await visit('archive')
+    const entries = [
+      'UI Enhancer',
+      'Moonlit',
+      'Library Manager',
+      'Mini Podcasts',
+      'Glint',
+      'Parallax',
+      'Pato Restaurant',
+      'Card Input',
+    ]
+    for (const [i, title] of entries.entries()) {
+      if (i) await click('next')
+      assert.equal(await page.locator('#activity h2').textContent(), title)
+      const links = await page.locator('#activity a').evaluateAll((list) => list.map((a) => a.href))
+      if (title === 'Moonlit') {
+        assert.equal(links.length, 1)
+        assert.match(links[0], /profile(-fa)?\.html#moonlit$/)
+      } else assert(links.some((href) => href.startsWith('https://github.com/kia-torkashvand/')))
+      if (title === 'Library Manager') {
+        assert.equal(await page.locator('#activity img').getAttribute('src'), './media/site0.webp')
+        await wait(520)
+        await shot('archive')
+      }
+    }
     await click('next')
-    await wait(520)
-    await shot('archive')
-    assert.equal(
-      await page.locator('#activity a').first().getAttribute('href'),
-      'https://github.com/kia-torkashvand/group-project-pato-restaurant',
-    )
+    assert.equal(await page.locator('#activity h2').textContent(), entries[0])
     await visit('desk')
     await wait(420)
     await shot('workstation')

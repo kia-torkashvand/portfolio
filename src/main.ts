@@ -158,7 +158,7 @@ function enter(skip = false) {
   top()
   if (game.intro) {
     header.hidden = true
-    play.innerHTML = `<div class="opening"><p>${t('I’m Alikia. I build software for schools across Iran.', 'من علی‌کیا هستم. برای آموزش و پرورش در سراسر ایران نرم‌افزار می‌سازم.')}</p><p>${t('This is where I write code, play piano and make pasta by hand.', 'اینجا کد می‌نویسم، پیانو می‌زنم و پاستای دست‌ساز درست می‌کنم.')}</p>${b('skip', t('Skip', 'رد کردن') + icon('SkipForward', 16), 'plain')}</div>`
+    play.innerHTML = `<div class="opening"><p>${t('I’m Alikia, a full-stack developer in Tehran.', 'من علی‌کیا هستم، توسعه‌دهنده فول‌استک در تهران.')}</p><p>${t('This is where I write code, play piano and make pasta by hand.', 'اینجا کد می‌نویسم، پیانو می‌زنم و پاستای دست‌ساز درست می‌کنم.')}</p>${b('skip', t('Skip', 'رد کردن') + icon('SkipForward', 16), 'plain')}</div>`
   }
 }
 function hud() {

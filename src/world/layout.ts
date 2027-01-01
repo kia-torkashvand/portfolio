@@ -1,7 +1,10 @@
-import type { Place } from '../content/profile'
+import { projects, type Place } from '../content/profile'
 import type { V } from './kit'
 export type Shot = { pos: V; look: V; zoom?: number }
 export type Stop = Shot & { pin: V }
+// The case stays the same height as projects are added.
+export const drawerPitch = 1.44 / projects.length
+export const drawerBase = 0.077
 export const start: Shot = { pos: [-0.48, 1.58, 2.19], look: [0.5, 1.53, -4.8] }
 export const stops: Record<Place, Stop> = {
   board: { pos: [4.06, 1.65, -3.35], look: [6.83, 1.66, -3.35], pin: [6.78, 1.86, -3.35] },

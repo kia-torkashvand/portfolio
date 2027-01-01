@@ -89,7 +89,7 @@ function exhibit(k: Kit, i: number) {
         text('05    /    FIELD REPORT', 24, 50, 'bold 21px monospace', white)
         box(22, 94, 436, h - 117, '#ede1c2')
         text('ISIRAN', 40, 173, 'bold 62px Georgia')
-        text('Ministry of Education', 40, 214, 'italic 32px Georgia')
+        text('2025  /  Present', 40, 214, 'italic 32px Georgia')
         rule(232)
         text('REACH     NATIONWIDE', 40, 282, 'bold 23px monospace')
         text('ROLE      DEVELOPER', 40, 322, 'bold 23px monospace')

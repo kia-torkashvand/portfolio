@@ -58,11 +58,11 @@ Keep private files, `.tools/`, test artifacts and `node_modules/` off the web se
 
 ## Update the portfolio
 
-- `src/content/profile.ts` contains bilingual copy, work history, project links, skills, name and email. Update the experience duration when it changes. `src/ui/resume.ts` renders the accessible HTML version.
+- `src/content/profile.ts` contains bilingual copy, work history, project links, skills, name and email. The public work description and dates are shared by the site and the PDF. `src/ui/resume.ts` renders the accessible HTML version.
 - `public/media/portrait.jpg` is the square portrait shared by the HTML résumé and the last case on the investigation board. The PDF is separate.
-- Run `npm run resume` to generate the one-page English PDF. Once deployed, set `PORTFOLIO_URL` to the site's public HTTPS root before generating it to link the apartment title to the engineering notes. Leave it unset during development. Review the short experience and education paragraphs in `scripts/resume.mjs` when editing facts. Run the build again afterwards.
+- Run `npm run resume` to generate the one-page English PDF. It links to the live portfolio and public repositories. To change hosts, edit `portfolioUrl` in `src/content/profile.ts` before regenerating the PDF and replace the preview links in this README. Run the build again afterwards.
 - Add personal recordings under `src/audio/piano/` using MP3, M4A or OGG filenames as titles. Restart Vite or rebuild after adding tracks. The piano works as a playable keyboard without a recording. Each uploaded recording adds to the initial transfer and decoded audio memory.
-- The five local thumbnails in `public/media/site0.webp` through `site4.webp` follow the web projects in profile order. Use roughly 530 × 336 pixels. The MPM12 mobile project opens its source repository.
+- The eight project drawers use the order in `projects`. The optional `thumbnail` field selects one of the five web previews in `public/media/site0.webp` through `site4.webp`. Only public projects have source or demo links.
 - The artwork on the title screen and the city backdrop are separate from the 3D floor plan. Object geometry, lighting and materials live in `src/world/`. Edit stops and collision bounds together in `layout.ts`. See `study.ts` for the archive, `workstation.ts` for the desk and RGB keyboard, `investigation.ts` for the case files, `bedroom.ts` for the mezzanine, `typewriter.ts` for the writing desk and `achievements.ts` for the display cabinet. TV vignettes are in `films.ts`.
 - `src/main.ts` connects the home screen, settings, inputs, guide and runtime. `src/ui/activities.ts` manages the interactive objects. `src/audio/sound.ts` loads clips and mixes them relative to the visitor.
 
