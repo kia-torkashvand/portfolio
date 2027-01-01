@@ -1,0 +1,12 @@
+node_modules/
+dist/
+*.pdf
+!public/*.pdf
+# Only the cropped public portrait belongs in the portfolio.
+/photo_*.jpg
+.tools/
+.playwright-cli/
+artifacts/
+.env*
+*.log
+.DS_Store
